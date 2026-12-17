@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f3fb" />
+    <title>BrainRush — Quiz & Collect</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="stars" aria-hidden="true"></div>
+    <header class="topbar">
+      <button class="brand" id="brandButton" aria-label="Go to play">
+        <span class="brand-mark">B</span>
+        <span>BRAINRUSH</span>
+      </button>
+      <div class="top-actions">
+        <div class="coin-pill"><span class="coin">★</span><strong id="coinsTop">1,250</strong></div>
+        <button class="icon-button" id="soundButton" aria-label="Mute sound">♪</button>
+        <button class="avatar" id="headerAvatar" aria-label="Open locker">C</button>
+      </div>
+    </header>
+
+    <main id="app">
+      <section class="view lobby-view active" id="lobbyView">
+        <div class="hub-heading">
+          <div>
+            <p class="eyebrow">READY, PLAYER?</p>
+            <h1>Pick your <span>game</span></h1>
+            <p class="heading-copy">Choose a mode, bring some bots, and jump into a quick quiz.</p>
+          </div>
+          <div class="player-card">
+            <div class="mini-avatar" id="hubAvatar">😎</div>
+            <div><strong id="hubName">Quiz Champ</strong><span id="hubTag">Rookie</span></div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div><p class="eyebrow">GAME MODES</p><h2>How do you want to play?</h2></div>
+          <span class="tiny-note">Solo practice with friendly bots</span>
+        </div>
+        <div class="mode-grid" id="modeGrid">
+          <button class="mode-card selected" data-mode="classic">
+            <span class="mode-icon mode-violet">✦</span><span class="mode-label">CLASSIC</span>
+            <strong>Classic Quiz</strong><small>5 questions · 20 seconds each</small>
+          </button>
+          <button class="mode-card" data-mode="rush">
+            <span class="mode-icon mode-coral">⚡</span><span class="mode-label">FAST-PACED</span>
+            <strong>Brain Rush</strong><small>5 questions · 10 seconds each</small>
+          </button>
+          <button class="mode-card" data-mode="survival">
+            <span class="mode-icon mode-mint">♥</span><span class="mode-label">3 LIVES</span>
+            <strong>Survival</strong>            <small>Up to 8 questions · 3 misses end the run</small>
+          </button>
+        </div>
+
+        <div class="play-setup">
+          <div>
+            <p class="eyebrow">YOUR OPPONENTS</p>
+            <h2>Bring on the bots</h2>
+            <p class="setup-copy">Add up to 5 bot players to your practice room.</p>
+          </div>
+          <div class="bot-picker">
+            <button class="step-button" id="botsMinus" aria-label="Remove one bot">−</button>
+            <strong id="botCount">3</strong>
+            <button class="step-button" id="botsPlus" aria-label="Add one bot">+</button>
+            <span>bots</span>
+          </div>
+          <button class="primary-button play-button" id="quickPlayButton"><span>⚡</span> Play now</button>
+        </div>
+
+        <div class="section-heading challenge-heading">
+          <div><p class="eyebrow">PICK A TOPIC</p><h2>Choose a challenge</h2></div>
+        </div>
+        <div class="category-tabs" role="tablist" aria-label="Quiz categories">
+          <button class="tab active" data-category="Popular">Popular</button>
+          <button class="tab" data-category="Science">Science</button>
+          <button class="tab" data-category="Math">Math</button>
+          <button class="tab" data-category="History">History</button>
+        </div>
+        <div class="game-grid" id="gameGrid"></div>
+      </section>
+
+      <section class="view collection-view" id="shopView">
+        <div class="page-heading">
+          <div><p class="eyebrow">THE BRAINRUSH BAZAAR</p><h1>Shop <span>and collect</span></h1><p>Make your player yours. Every item is cosmetic.</p></div>
+          <div class="shop-wallet"><span class="coin">★</span><strong id="shopCoins">1,250</strong><small>your coins</small></div>
+        </div>
+        <div class="loot-banner">
+          <div class="loot-art" aria-hidden="true"><span>🎁</span><i>✦</i><b>★</b></div>
+          <div class="loot-copy"><p class="eyebrow">A LITTLE SURPRISE</p><h2>Open a loot box</h2><p>Find a new skin, tag, nameplate, or outfit piece.</p></div>
+          <div class="loot-actions">
+            <button class="box-button" id="standardBoxButton"><span>🎁</span><strong>Surprise Box</strong><small>250 coins</small></button>
+            <button class="box-button premium-box" id="premiumBoxButton"><span>💎</span><strong>Star Box</strong><small>600 coins · better odds</small></button>
+          </div>
+        </div>
+        <div class="shop-section-heading">
+          <div><p class="eyebrow">THE DAILY ROTATION</p><h2>Featured finds</h2></div>
+          <span class="tiny-note">Buy any item directly</span>
+        </div>
+        <div class="shop-grid" id="shopGrid"></div>
+      </section>
+
+      <section class="view collection-view" id="lockerView">
+        <div class="page-heading locker-heading">
+          <div><p class="eyebrow">YOUR COLLECTION</p><h1>Player <span>locker</span></h1><p>Mix and match the pieces you have unlocked.</p></div>
+          <div class="collection-count"><strong id="collectionCount">0</strong><span>items collected</span></div>
+        </div>
+        <div class="locker-layout">
+          <div class="locker-preview-panel">
+            <p class="eyebrow">YOUR PLAYER</p>
+            <div class="player-preview" id="playerPreview"></div>
+            <label class="name-field">PLAYER NAME<input id="playerNameInput" maxlength="18" value="Quiz Champ" autocomplete="off" /></label>
+            <p class="preview-hint">Pick a category, then equip one of your unlocked items.</p>
+          </div>
+          <div class="locker-items-panel">
+            <div class="locker-tabs" role="tablist" aria-label="Cosmetic categories">
+              <button class="locker-tab active" data-cosmetic-type="skin">Skins</button>
+              <button class="locker-tab" data-cosmetic-type="clothes">Clothes</button>
+              <button class="locker-tab" data-cosmetic-type="tag">Tags</button>
+              <button class="locker-tab" data-cosmetic-type="nameplate">Nameplates</button>
+            </div>
+            <div class="locker-item-grid" id="lockerItemGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view game-view" id="gameView">
+        <div class="game-header">
+          <button class="back-button" id="backButton" aria-label="Leave game">←</button>
+          <div class="round-info">
+            <span id="roundLabel">Question 1 of 5</span>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+          <div class="coin-pill"><span class="coin">★</span><strong id="coinsGame">1,250</strong></div>
+        </div>
+        <div class="question-card">
+          <div class="question-meta">
+            <span class="timer-ring" id="timerRing">20</span>
+            <span class="difficulty" id="difficultyLabel">MEDIUM</span>
+          </div>
+          <div class="game-context" id="gameContext"></div>
+          <h2 id="questionText">Loading question...</h2>
+          <div class="answers" id="answers"></div>
+        </div>
+      </section>
+
+      <section class="view results-view" id="resultsView">
+        <div class="confetti" id="confetti" aria-hidden="true"></div>
+        <div class="results-card">
+          <div class="trophy">★</div>
+          <p class="eyebrow">GAME COMPLETE</p>
+          <h1 id="resultTitle">Nice work!</h1>
+          <p class="result-subtitle" id="resultSubtitle">You finished the challenge</p>
+          <div class="result-stats">
+            <div><strong id="correctCount">0</strong><span>Correct</span></div>
+            <div><strong id="accuracyCount">0%</strong><span>Accuracy</span></div>
+            <div><strong id="earnedCount">+0</strong><span>Coins</span></div>
+          </div>
+          <div class="bot-results" id="botResults"></div>
+          <button class="primary-button wide" id="playAgainButton">Play Again</button>
+          <button class="text-button" id="lobbyButton">Back to play</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main pages">
+      <button class="nav-button active" data-page="lobbyView"><span>▶</span><small>Play</small></button>
+      <button class="nav-button" data-page="shopView"><span>▣</span><small>Shop</small></button>
+      <button class="nav-button" data-page="lockerView"><span>♟</span><small>Locker</small></button>
+    </nav>
+
+    <div class="modal-backdrop" id="rewardModal" role="dialog" aria-modal="true" aria-labelledby="rewardTitle" hidden>
+      <div class="reward-card">
+        <button class="modal-close" id="closeReward" aria-label="Close reward">×</button>
+        <p class="eyebrow">LOOT BOX OPENED</p>
+        <div class="reward-sparkle">✦</div>
+        <h2 id="rewardTitle">New item!</h2>
+        <div id="rewardItem"></div>
+        <p id="rewardMessage"></p>
+        <button class="primary-button wide" id="rewardDone">Awesome!</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="script.js"></script>
+  </body>
+</html>
