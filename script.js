@@ -19,19 +19,19 @@ const questionBank = [
 ];
 
 const cosmetics = [
-  { id: "skin-basic", type: "skin", name: "Sunny", emoji: "😎", color: "#ffc83d", rarity: "Common", price: 0 },
-  { id: "skin-berry", type: "skin", name: "Berry Buddy", emoji: "🍓", color: "#fb7185", rarity: "Common", price: 300 },
-  { id: "skin-orbit", type: "skin", name: "Orbit", emoji: "👾", color: "#8974f4", rarity: "Rare", price: 450 },
-  { id: "skin-frost", type: "skin", name: "Frostbyte", emoji: "🐧", color: "#70c7ee", rarity: "Epic", price: 700 },
-  { id: "skin-fox", type: "skin", name: "Ember Fox", emoji: "🦊", color: "#fa9860", rarity: "Rare", price: 500 },
-  { id: "skin-mossbit", type: "skin", name: "Mossbit", emoji: "🐸", color: "#58c78b", rarity: "Common", price: 320 },
-  { id: "skin-capling", type: "skin", name: "Capling", emoji: "🍄", color: "#f47a76", rarity: "Rare", price: 470 },
-  { id: "skin-comet-cat", type: "skin", name: "Comet Cat", emoji: "🐱", color: "#9584f4", rarity: "Rare", price: 480 },
-  { id: "skin-starbug", type: "skin", name: "Starbug", emoji: "🪲", color: "#63c9ad", rarity: "Epic", price: 690 },
-  { id: "skin-reef-buddy", type: "skin", name: "Reef Buddy", emoji: "🐙", color: "#72c9e8", rarity: "Common", price: 330 },
-  { id: "skin-koi-skip", type: "skin", name: "Koi Skip", emoji: "🐠", color: "#ff9c6e", rarity: "Epic", price: 720 },
-  { id: "skin-cloud-lamb", type: "skin", name: "Cloud Lamb", emoji: "🐑", color: "#b9c9f3", rarity: "Common", price: 340 },
-  { id: "skin-sun-moth", type: "skin", name: "Sun Moth", emoji: "🦋", color: "#f4a8cf", rarity: "Rare", price: 490 },
+  { id: "skin-basic", type: "skin", name: "Sunny", emoji: "😎", creature: "round", color: "#ffc83d", rarity: "Common", price: 0 },
+  { id: "skin-berry", type: "skin", name: "Berry Buddy", emoji: "🍓", creature: "berry", color: "#fb7185", rarity: "Common", price: 300 },
+  { id: "skin-orbit", type: "skin", name: "Orbit", emoji: "👾", creature: "space", color: "#8974f4", rarity: "Rare", price: 450 },
+  { id: "skin-frost", type: "skin", name: "Frostbyte", emoji: "🐧", creature: "round", color: "#70c7ee", rarity: "Epic", price: 700 },
+  { id: "skin-fox", type: "skin", name: "Ember Fox", emoji: "🦊", creature: "fox", color: "#fa9860", rarity: "Rare", price: 500 },
+  { id: "skin-mossbit", type: "skin", name: "Mossbit", emoji: "🐸", creature: "frog", color: "#58c78b", rarity: "Common", price: 320 },
+  { id: "skin-capling", type: "skin", name: "Capling", emoji: "🍄", creature: "mushroom", color: "#f47a76", rarity: "Rare", price: 470 },
+  { id: "skin-comet-cat", type: "skin", name: "Comet Cat", emoji: "🐱", creature: "cat", color: "#9584f4", rarity: "Rare", price: 480 },
+  { id: "skin-starbug", type: "skin", name: "Starbug", emoji: "🪲", creature: "bug", color: "#63c9ad", rarity: "Epic", price: 690 },
+  { id: "skin-reef-buddy", type: "skin", name: "Reef Buddy", emoji: "🐙", creature: "octopus", color: "#72c9e8", rarity: "Common", price: 330 },
+  { id: "skin-koi-skip", type: "skin", name: "Koi Skip", emoji: "🐠", creature: "fish", color: "#ff9c6e", rarity: "Epic", price: 720 },
+  { id: "skin-cloud-lamb", type: "skin", name: "Cloud Lamb", emoji: "🐑", creature: "lamb", color: "#b9c9f3", rarity: "Common", price: 340 },
+  { id: "skin-sun-moth", type: "skin", name: "Sun Moth", emoji: "🦋", creature: "moth", color: "#f4a8cf", rarity: "Rare", price: 490 },
   { id: "clothes-hoodie", type: "clothes", name: "Cozy Hoodie", emoji: "🧥", color: "#8a75ef", rarity: "Common", price: 0 },
   { id: "clothes-cape", type: "clothes", name: "Hero Cape", emoji: "🦸", color: "#ed6b78", rarity: "Rare", price: 380 },
   { id: "clothes-crown", type: "clothes", name: "Tiny Crown", emoji: "👑", color: "#ffcb4b", rarity: "Epic", price: 650 },
@@ -224,9 +224,20 @@ function renderAccount() {
   document.querySelector("#hubName").textContent = state.name || "Quiz Champ";
   const skin = getEquipped("skin");
   const tag = getEquipped("tag");
-  document.querySelector("#hubAvatar").textContent = skin.emoji;
-  document.querySelector("#headerAvatar").textContent = skin.emoji;
+  document.querySelector("#hubAvatar").innerHTML = renderSkinCharacter(skin, "small");
+  document.querySelector("#headerAvatar").innerHTML = renderSkinCharacter(skin, "tiny");
   document.querySelector("#hubTag").textContent = tag.name;
+}
+
+function renderSkinCharacter(item, size = "") {
+  const creature = item.creature || "round";
+  return `<span class="toy-skin toy-${creature} ${size}" role="img" aria-label="${item.name}" style="--skin-color:${item.color}">
+    <span class="toy-face"><i></i><i></i></span><i class="toy-smile"></i><span class="toy-badge">${item.emoji}</span>
+  </span>`;
+}
+
+function renderCosmetic(item, size = "") {
+  return item.type === "skin" ? renderSkinCharacter(item, size) : item.emoji;
 }
 
 function getEquipped(type) {
@@ -239,7 +250,7 @@ function renderShop() {
   document.querySelector("#shopGrid").innerHTML = featured.map(item => {
     const owned = state.owned.includes(item.id);
     return `<article class="shop-item ${rarityClass[item.rarity]}">
-      <div class="cosmetic-art ${item.type === "skin" ? "skin-art" : ""}" style="--item-color:${item.color}"><span>${item.emoji}</span><small>${item.rarity}</small></div>
+      <div class="cosmetic-art ${item.type === "skin" ? "skin-art" : ""}" style="--item-color:${item.color}">${renderCosmetic(item)}<small>${item.rarity}</small></div>
       <div class="shop-item-copy"><small>${typeSingular[item.type].toUpperCase()}</small><strong>${item.name}</strong><span>${item.rarity}</span></div>
       <button class="buy-button" data-buy="${item.id}" ${owned || state.coins < item.price ? "disabled" : ""}>${owned ? "Owned" : `★ ${item.price}`}</button>
     </article>`;
@@ -260,7 +271,7 @@ function renderLootBoxes() {
       <div class="crate-art" aria-hidden="true">
         <span class="crate-sparkle">✦</span><span class="crate-emblem">${box.icon}</span>
         <div class="crate-box"><i></i><b></b><small>KK</small></div>
-        <div class="crate-preview-row">${previews.map(item => `<span style="--item-color:${item.color}">${item.emoji}</span>`).join("")}</div>
+        <div class="crate-preview-row">${previews.map(item => renderSkinCharacter(item, "tiny")).join("")}</div>
       </div>
       <div class="crate-copy">
         <span class="crate-theme">${box.theme}</span>
@@ -284,7 +295,7 @@ function renderLocker() {
   document.querySelector("#lockerItemGrid").innerHTML = available.map(item => {
     const equipped = state.equipped[lockerType] === item.id;
     return `<button class="locker-item ${equipped ? "equipped" : ""}" data-equip="${item.id}" aria-pressed="${equipped}">
-      <span class="locker-item-art" style="--item-color:${item.color}">${item.emoji}</span>
+      <span class="locker-item-art ${item.type === "skin" ? "skin-locker-art" : ""}" style="--item-color:${item.color}">${renderCosmetic(item, "tiny")}</span>
       <span><strong>${item.name}</strong><small>${equipped ? "Equipped" : item.rarity}</small></span>
       ${equipped ? '<i>✓</i>' : ""}
     </button>`;
@@ -299,7 +310,7 @@ function renderPlayerPreview() {
   const tag = getEquipped("tag");
   const nameplate = getEquipped("nameplate");
   const preview = document.querySelector("#playerPreview");
-  preview.innerHTML = `<div class="preview-halo"></div><div class="preview-mascot" style="--skin-color:${skin.color}"><span>${skin.emoji}</span><i>${clothes.emoji}</i></div>
+  preview.innerHTML = `<div class="preview-halo"></div><div class="preview-mascot">${renderSkinCharacter(skin, "large")}<i>${clothes.emoji}</i></div>
     <div class="preview-nameplate" style="--plate-color:${nameplate.color}"><strong></strong><small>${tag.emoji} ${tag.name}</small></div>`;
   preview.querySelector(".preview-nameplate strong").textContent = state.name || "Quiz Champ";
 }
@@ -370,7 +381,7 @@ function showReward(item, message) {
   document.querySelector("#rewardMessage").textContent = message;
   const rewardItem = document.querySelector("#rewardItem");
   rewardItem.innerHTML = item
-    ? `<div class="reward-item ${rarityClass[item.rarity]}"><span style="--item-color:${item.color}">${item.emoji}</span><strong>${item.name}</strong><small>${item.rarity} · ${typeLabels[item.type]}</small></div>`
+    ? `<div class="reward-item ${rarityClass[item.rarity]}"><span class="reward-visual" style="--item-color:${item.color}">${renderCosmetic(item, item.type === "skin" ? "large" : "")}</span><strong>${item.name}</strong><small>${item.rarity} · ${typeLabels[item.type]}</small></div>`
     : `<div class="reward-item bonus-reward"><span>★</span><strong>100 coins</strong></div>`;
   document.querySelector("#rewardModal").hidden = false;
   document.querySelector("#closeReward").focus();
