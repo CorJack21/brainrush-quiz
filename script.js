@@ -96,7 +96,7 @@ function loadState() {
       equipped
     };
   } catch (error) {
-    console.warn("Could not load the saved BrainRush collection.", error);
+    console.warn("Could not load the saved KingKit collection.", error);
     return structuredClone(defaultState);
   }
 }
@@ -105,7 +105,7 @@ function saveState() {
   try {
     localStorage.setItem("brainrush-save", JSON.stringify(state));
   } catch (error) {
-    console.error("Could not save your BrainRush progress.", error);
+    console.error("Could not save your KingKit progress.", error);
     showToast("Progress could not be saved in this browser.");
   }
 }

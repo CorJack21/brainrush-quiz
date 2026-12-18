@@ -1,4 +1,4 @@
-name: Deploy BrainRush to GitHub Pages
+name: Deploy KingKit to GitHub Pages
 
 on:
   push:
