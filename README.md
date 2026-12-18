@@ -11,3 +11,7 @@ Progress, coins, and cosmetics are saved in your browser's local storage. The pr
 ## Run locally
 
 Open `index.html` in a browser, or serve this directory with any static file server.
+
+## Secure account backend
+
+The Supabase account and owner-command backend is scaffolded but not active until a Supabase project is configured. Follow [the setup guide](supabase/SETUP.md); never place a service-role key or owner email allowlist in the public site.

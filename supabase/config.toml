@@ -1,0 +1,4 @@
+project_id = "kingkit"
+
+[functions.owner-command]
+verify_jwt = true
