@@ -116,7 +116,14 @@ Deno.serve(async request => {
     }
 
     if (payload.action === "status") {
-      return respond(200, { isOwner });
+      if (!isOwner) return respond(200, { isOwner: false, ownerFreeBoxes: false });
+      const settings = await fetch(
+        `${supabaseUrl}/rest/v1/kingkit_settings?select=owner_free_boxes&id=eq.true`,
+        { headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}` } }
+      );
+      if (!settings.ok) throw new Error("Could not read KingKit owner settings.");
+      const rows = await settings.json();
+      return respond(200, { isOwner: true, ownerFreeBoxes: rows[0]?.owner_free_boxes === true });
     }
     if (payload.action !== "command") return respond(400, { error: "Unknown action." });
     if (!isOwner) return respond(403, { error: "Owner access is required." });

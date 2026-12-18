@@ -18,6 +18,7 @@
       <div class="top-actions">
         <div class="coin-pill"><span class="coin">★</span><strong id="coinsTop">1,250</strong></div>
         <button class="icon-button" id="soundButton" aria-label="Mute sound">♪</button>
+        <button class="icon-button account-button" id="accountButton" aria-label="Sign in or open owner panel">♙</button>
         <button class="avatar" id="headerAvatar" aria-label="Open locker">C</button>
       </div>
     </header>
@@ -92,6 +93,7 @@
           <span class="tiny-note">Each crate has its own characters and collectibles</span>
         </div>
         <div class="loot-box-grid" id="lootBoxGrid" aria-label="Themed loot crates"></div>
+        <p class="crate-credit-note" id="crateCreditNote" hidden></p>
         <div class="shop-section-heading">
           <div><p class="eyebrow">THE DAILY ROTATION</p><h2>Featured finds</h2></div>
           <span class="tiny-note">Buy any item directly</span>
@@ -180,7 +182,46 @@
       </div>
     </div>
 
+    <div class="modal-backdrop account-backdrop" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountTitle" hidden>
+      <section class="account-card">
+        <button class="modal-close" id="closeAccount" aria-label="Close account">×</button>
+        <p class="eyebrow">KINGKIT ACCOUNT</p>
+        <h2 id="accountTitle">Sign in to KingKit</h2>
+        <p class="account-intro">Keep your player profile connected and access your owner tools.</p>
+        <div class="account-signed-out" id="accountSignedOut">
+          <form id="accountForm">
+            <label class="account-field" id="usernameField" hidden>USERNAME<input id="accountUsername" maxlength="20" autocomplete="username" placeholder="quizchamp" /></label>
+            <label class="account-field">EMAIL<input id="accountEmail" type="email" required autocomplete="email" placeholder="you@example.com" /></label>
+            <label class="account-field">PASSWORD<input id="accountPassword" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters" /></label>
+            <button class="primary-button wide" id="accountSubmit" type="submit">Sign in</button>
+          </form>
+          <button class="text-button account-switch" id="accountSwitch" type="button">New here? Create an account</button>
+        </div>
+        <div class="account-signed-in" id="accountSignedIn" hidden>
+          <div class="signed-in-summary"><span class="account-online-dot"></span><strong id="signedInEmail"></strong><small id="signedInProfile"></small></div>
+          <section class="owner-tools" id="ownerTools" hidden>
+            <p class="eyebrow">OWNER CONSOLE</p>
+            <h3>Game commands</h3>
+            <p>Commands only run after KingKit confirms your verified owner email.</p>
+            <div class="command-examples">
+              <code>give coins 500</code>
+              <code>give coins 500 to username</code>
+              <code>give loot box to username</code>
+              <code>free loot boxes</code>
+            </div>
+            <form id="ownerCommandForm">
+              <label class="account-field">COMMAND<input id="ownerCommandInput" maxlength="120" autocomplete="off" placeholder="give coins 500" /></label>
+              <button class="primary-button wide" type="submit">Run command</button>
+            </form>
+          </section>
+          <button class="secondary-button wide" id="signOutButton" type="button">Sign out</button>
+        </div>
+        <p class="account-status" id="accountStatus" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="supabase-config.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

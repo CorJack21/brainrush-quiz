@@ -117,6 +117,7 @@ const defaultState = {
 const typeLabels = { skin: "Skins", clothes: "Clothes", tag: "Tags", nameplate: "Nameplates" };
 const typeSingular = { skin: "Skin", clothes: "Clothing", tag: "Tag", nameplate: "Nameplate" };
 const rarityClass = { Common: "rarity-common", Rare: "rarity-rare", Epic: "rarity-epic" };
+const supabaseConfig = window.KINGKIT_SUPABASE;
 const lobbyView = document.querySelector("#lobbyView");
 const gameView = document.querySelector("#gameView");
 const resultsView = document.querySelector("#resultsView");
@@ -141,6 +142,12 @@ let timerId = null;
 let timeLeft = 20;
 let soundEnabled = true;
 let toastTimeout = null;
+let accountMode = "signin";
+let authSession = loadAuthSession();
+let cloudProfile = null;
+let isOwner = false;
+let ownerFreeBoxes = false;
+let ownerStatusReady = false;
 
 function loadState() {
   try {
@@ -179,6 +186,253 @@ function showToast(message) {
   toast.classList.add("show");
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => toast.classList.remove("show"), 2300);
+}
+
+function loadAuthSession() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("kingkit-auth-session"));
+    if (saved?.access_token && saved?.user?.id) return saved;
+  } catch (error) {
+    console.warn("Could not restore the KingKit sign-in session.", error);
+  }
+  return null;
+}
+
+function saveAuthSession(session) {
+  authSession = session;
+  try {
+    if (session) localStorage.setItem("kingkit-auth-session", JSON.stringify(session));
+    else localStorage.removeItem("kingkit-auth-session");
+  } catch (error) {
+    console.error("Could not save the sign-in session in this browser.", error);
+  }
+}
+
+async function supabaseRequest(path, { method = "GET", body, accessToken } = {}) {
+  if (!supabaseConfig?.url || !supabaseConfig?.publishableKey) {
+    throw new Error("Supabase is not configured for this site.");
+  }
+  const headers = {
+    apikey: supabaseConfig.publishableKey,
+    Accept: "application/json"
+  };
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const response = await fetch(`${supabaseConfig.url}${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  const responseText = await response.text();
+  let result = null;
+  if (responseText) {
+    try { result = JSON.parse(responseText); }
+    catch { result = { message: responseText }; }
+  }
+  if (!response.ok) {
+    throw new Error(result?.msg || result?.message || result?.error_description || result?.error || "Supabase request failed.");
+  }
+  return result;
+}
+
+async function getValidSession() {
+  if (!authSession?.access_token) return null;
+  const expiresAt = Number(authSession.expires_at || 0);
+  if (!expiresAt || expiresAt > Math.floor(Date.now() / 1000) + 60) return authSession;
+  if (!authSession.refresh_token) {
+    saveAuthSession(null);
+    return null;
+  }
+  try {
+    const refreshed = await supabaseRequest("/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      body: { refresh_token: authSession.refresh_token }
+    });
+    const session = {
+      ...refreshed,
+      expires_at: refreshed.expires_at || Math.floor(Date.now() / 1000) + refreshed.expires_in,
+      user: refreshed.user || authSession.user
+    };
+    saveAuthSession(session);
+    return session;
+  } catch (error) {
+    saveAuthSession(null);
+    throw error;
+  }
+}
+
+function setAccountStatus(message, isError = false) {
+  const status = document.querySelector("#accountStatus");
+  status.textContent = message;
+  status.classList.toggle("error", isError);
+}
+
+function showAccountMode(mode) {
+  accountMode = mode;
+  const creating = mode === "signup";
+  document.querySelector("#accountTitle").textContent = creating ? "Create your account" : "Sign in to KingKit";
+  document.querySelector("#accountSubmit").textContent = creating ? "Create account" : "Sign in";
+  document.querySelector("#usernameField").hidden = !creating;
+  document.querySelector("#accountUsername").required = creating;
+  document.querySelector("#accountPassword").autocomplete = creating ? "new-password" : "current-password";
+  document.querySelector("#accountSwitch").textContent = creating ? "Already have an account? Sign in" : "New here? Create an account";
+  setAccountStatus("");
+}
+
+async function loadCloudProfile(session) {
+  const profiles = await supabaseRequest(
+    `/rest/v1/profiles?select=id,username,coins,crate_credits&id=eq.${encodeURIComponent(session.user.id)}`,
+    { accessToken: session.access_token }
+  );
+  cloudProfile = profiles?.[0] || null;
+  if (!cloudProfile) throw new Error("Your KingKit profile is not ready yet. Confirm your email, then sign in again.");
+
+  state.coins = Number(cloudProfile.coins);
+  saveState();
+  renderAccount();
+  try {
+    const result = await supabaseRequest("/functions/v1/owner-command", {
+      method: "POST",
+      accessToken: session.access_token,
+      body: { action: "status" }
+    });
+    isOwner = result.isOwner === true;
+    ownerFreeBoxes = isOwner && result.ownerFreeBoxes === true;
+    ownerStatusReady = true;
+  } catch (error) {
+    isOwner = false;
+    ownerFreeBoxes = false;
+    ownerStatusReady = false;
+    console.warn("KingKit owner tools are not available yet.", error);
+  }
+  renderShop();
+}
+
+async function openAccount() {
+  document.querySelector("#accountModal").hidden = false;
+  document.querySelector("#closeAccount").focus();
+  setAccountStatus("");
+  try {
+    const session = await getValidSession();
+    if (!session) {
+      cloudProfile = null;
+      isOwner = false;
+      ownerFreeBoxes = false;
+      ownerStatusReady = false;
+      document.querySelector("#accountSignedOut").hidden = false;
+      document.querySelector("#accountSignedIn").hidden = true;
+      showAccountMode(accountMode);
+      return;
+    }
+    await loadCloudProfile(session);
+    document.querySelector("#accountSignedOut").hidden = true;
+    document.querySelector("#accountSignedIn").hidden = false;
+    document.querySelector("#signedInEmail").textContent = session.user.email || "Signed in";
+    document.querySelector("#signedInProfile").textContent = `@${cloudProfile.username} · ${Number(cloudProfile.coins).toLocaleString()} coins · ${cloudProfile.crate_credits} crate credits`;
+    document.querySelector("#ownerTools").hidden = !isOwner;
+    setAccountStatus(isOwner
+      ? "Owner access verified."
+      : ownerStatusReady ? "Account connected." : "Account connected. Owner tools need Supabase setup.");
+  } catch (error) {
+    setAccountStatus(error.message, true);
+    if (authSession) {
+      document.querySelector("#accountSignedOut").hidden = true;
+      document.querySelector("#accountSignedIn").hidden = false;
+      document.querySelector("#ownerTools").hidden = true;
+      document.querySelector("#signedInEmail").textContent = authSession.user?.email || "Signed in";
+      document.querySelector("#signedInProfile").textContent = "Could not load your profile.";
+    }
+  }
+}
+
+async function submitAccountForm(event) {
+  event.preventDefault();
+  const email = document.querySelector("#accountEmail").value.trim();
+  const password = document.querySelector("#accountPassword").value;
+  const username = document.querySelector("#accountUsername").value.trim();
+  const submitButton = document.querySelector("#accountSubmit");
+  submitButton.disabled = true;
+  setAccountStatus(accountMode === "signup" ? "Creating your account…" : "Signing in…");
+  try {
+    if (accountMode === "signup") {
+      const result = await supabaseRequest("/auth/v1/signup", {
+        method: "POST",
+        body: { email, password, data: { username } }
+      });
+      if (!result.access_token) {
+        showAccountMode("signin");
+        setAccountStatus("Account created. Check your email to confirm it, then sign in.");
+        return;
+      }
+      const session = {
+        ...result,
+        expires_at: result.expires_at || Math.floor(Date.now() / 1000) + result.expires_in
+      };
+      saveAuthSession(session);
+    } else {
+      const result = await supabaseRequest("/auth/v1/token?grant_type=password", {
+        method: "POST",
+        body: { email, password }
+      });
+      const session = {
+        ...result,
+        expires_at: result.expires_at || Math.floor(Date.now() / 1000) + result.expires_in
+      };
+      saveAuthSession(session);
+    }
+    await openAccount();
+  } catch (error) {
+    setAccountStatus(error.message, true);
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
+async function submitOwnerCommand(event) {
+  event.preventDefault();
+  const commandInput = document.querySelector("#ownerCommandInput");
+  const command = commandInput.value.trim();
+  if (!command) return;
+  try {
+    const session = await getValidSession();
+    if (!session) throw new Error("Sign in again to run owner commands.");
+    setAccountStatus("Running command…");
+    const result = await supabaseRequest("/functions/v1/owner-command", {
+      method: "POST",
+      accessToken: session.access_token,
+      body: { action: "command", command }
+    });
+    commandInput.value = "";
+    await loadCloudProfile(session);
+    document.querySelector("#signedInProfile").textContent = `@${cloudProfile.username} · ${Number(cloudProfile.coins).toLocaleString()} coins · ${cloudProfile.crate_credits} crate credits`;
+    setAccountStatus(result.message || "Command completed.");
+  } catch (error) {
+    setAccountStatus(error.message, true);
+  }
+}
+
+async function signOut() {
+  try {
+    const session = await getValidSession();
+    if (session) {
+      await supabaseRequest("/auth/v1/logout", { method: "POST", accessToken: session.access_token });
+    }
+  } catch (error) {
+    console.warn("Remote sign out failed; clearing this browser session.", error);
+  } finally {
+    saveAuthSession(null);
+    cloudProfile = null;
+    isOwner = false;
+    ownerFreeBoxes = false;
+    ownerStatusReady = false;
+    setAccountStatus("Signed out.");
+    renderShop();
+    setTimeout(() => {
+      document.querySelector("#accountSignedOut").hidden = false;
+      document.querySelector("#accountSignedIn").hidden = true;
+      showAccountMode("signin");
+    }, 350);
+  }
 }
 
 function showView(view) {
@@ -261,6 +515,11 @@ function renderShop() {
 
 function renderLootBoxes() {
   const grid = document.querySelector("#lootBoxGrid");
+  const crateCredits = Number(cloudProfile?.crate_credits || 0);
+  const freeCrates = isOwner && ownerFreeBoxes;
+  const creditNote = document.querySelector("#crateCreditNote");
+  creditNote.hidden = crateCredits === 0;
+  creditNote.textContent = crateCredits ? `🎁 You have ${crateCredits} free crate ${crateCredits === 1 ? "credit" : "credits"} ready to use.` : "";
   grid.innerHTML = lootBoxes.map(box => {
     const previews = box.itemIds
       .map(id => cosmetics.find(item => item.id === id))
@@ -278,8 +537,8 @@ function renderLootBoxes() {
         <h3>${box.name}</h3>
         <p>${box.description}</p>
         <div class="crate-reward-count">${availableCount} ${availableCount === 1 ? "new item" : "items"} to collect</div>
-        <button class="crate-open-button" data-open-crate="${box.id}" ${state.coins < box.cost ? "disabled" : ""}>
-          <span>Open crate</span><strong><i>★</i> ${box.cost}</strong>
+        <button class="crate-open-button" data-open-crate="${box.id}" ${!freeCrates && crateCredits === 0 && state.coins < box.cost ? "disabled" : ""}>
+          <span>Open crate</span><strong>${freeCrates ? "FREE · OWNER" : crateCredits ? "🎁 FREE CREDIT" : `<i>★</i> ${box.cost}`}</strong>
         </button>
       </div>
     </article>`;
@@ -315,20 +574,41 @@ function renderPlayerPreview() {
   preview.querySelector(".preview-nameplate strong").textContent = state.name || "Quiz Champ";
 }
 
-function buyItem(id) {
+async function spendCloudCoins(amount) {
+  const session = await getValidSession();
+  if (!session) throw new Error("Sign in again before spending account coins.");
+  const remaining = await supabaseRequest("/rest/v1/rpc/kingkit_spend_coins", {
+    method: "POST",
+    accessToken: session.access_token,
+    body: { coin_amount: amount }
+  });
+  cloudProfile.coins = Number(remaining);
+  state.coins = cloudProfile.coins;
+  return state.coins;
+}
+
+async function buyItem(id) {
   const item = cosmetics.find(candidate => candidate.id === id);
   if (!item || state.owned.includes(id)) return;
-  if (state.coins < item.price) {
-    showToast("Not quite enough coins for that one.");
-    return;
+  try {
+    if (authSession) {
+      await spendCloudCoins(item.price);
+    } else {
+      if (state.coins < item.price) {
+        showToast("Not quite enough coins for that one.");
+        return;
+      }
+      state.coins -= item.price;
+    }
+    state.owned.push(item.id);
+    saveState();
+    renderAccount();
+    renderShop();
+    renderLocker();
+    showToast(`${item.name} added to your locker!`);
+  } catch (error) {
+    showToast(error.message);
   }
-  state.coins -= item.price;
-  state.owned.push(item.id);
-  saveState();
-  renderAccount();
-  renderShop();
-  renderLocker();
-  showToast(`${item.name} added to your locker!`);
 }
 
 function equipItem(id) {
@@ -340,19 +620,47 @@ function equipItem(id) {
   renderLocker();
 }
 
-function openLootBox(crateId) {
+async function openLootBox(crateId) {
   const box = lootBoxes.find(candidate => candidate.id === crateId);
   if (!box) return;
-  if (state.coins < box.cost) {
+  const hasCredit = Number(cloudProfile?.crate_credits || 0) > 0;
+  const freeForOwner = isOwner && ownerFreeBoxes;
+  if (!hasCredit && !freeForOwner && state.coins < box.cost) {
     showToast(`You need ${box.cost.toLocaleString()} coins to open this crate.`);
     return;
   }
-  state.coins -= box.cost;
+  try {
+    if (hasCredit) {
+      const session = await getValidSession();
+      if (!session) throw new Error("Sign in again to use your crate credit.");
+      const remaining = await supabaseRequest("/rest/v1/rpc/kingkit_redeem_crate_credit", {
+        method: "POST",
+        accessToken: session.access_token,
+        body: {}
+      });
+      cloudProfile.crate_credits = Number(remaining);
+    } else if (!freeForOwner) {
+      if (authSession) await spendCloudCoins(box.cost);
+      else state.coins -= box.cost;
+    }
+  } catch (error) {
+    showToast(error.message);
+    return;
+  }
   const unowned = box.itemIds
     .map(id => cosmetics.find(item => item.id === id))
     .filter(item => item && !state.owned.includes(item.id));
   if (unowned.length === 0) {
-    state.coins += 100;
+    if (cloudProfile) {
+      try {
+        state.coins = await awardCloudCoins(100);
+      } catch (error) {
+        console.error("Could not save the crate completion bonus.", error);
+        showToast("The crate bonus could not be saved to your account.");
+      }
+    } else {
+      state.coins += 100;
+    }
     saveState();
     renderAccount();
     renderShop();
@@ -366,6 +674,18 @@ function openLootBox(crateId) {
   renderShop();
   renderLocker();
   showReward(item, `${item.rarity} ${typeSingular[item.type].toLowerCase()} from ${box.name} unlocked and added to your locker.`);
+}
+
+async function awardCloudCoins(amount) {
+  const session = await getValidSession();
+  if (!session) throw new Error("Sign in again to collect account coins.");
+  const balance = await supabaseRequest("/rest/v1/rpc/kingkit_award_game_coins", {
+    method: "POST",
+    accessToken: session.access_token,
+    body: { coin_amount: amount }
+  });
+  cloudProfile.coins = Number(balance);
+  return cloudProfile.coins;
 }
 
 function drawReward(items, premium) {
@@ -436,7 +756,7 @@ function renderQuestion() {
   }, 1000);
 }
 
-function answerQuestion(selected) {
+async function answerQuestion(selected) {
   clearInterval(timerId);
   const question = currentQuestions[currentIndex];
   if (!question) return;
@@ -446,10 +766,19 @@ function answerQuestion(selected) {
   if (selected === question.correct) {
     correctAnswers += 1;
     const reward = 20 + timeLeft;
-    earnedCoins += reward;
-    state.coins += reward;
     buttons[selected].classList.add("correct");
     chime(true);
+    if (authSession && cloudProfile) {
+      try {
+        state.coins = await awardCloudCoins(reward);
+        earnedCoins += reward;
+      } catch (error) {
+        showToast(error.message);
+      }
+    } else {
+      earnedCoins += reward;
+      state.coins += reward;
+    }
   } else {
     if (selected >= 0) buttons[selected].classList.add("wrong");
     buttons[question.correct].classList.add("correct");
@@ -552,6 +881,19 @@ document.querySelectorAll(".nav-button").forEach(button => {
 });
 document.querySelector("#brandButton").addEventListener("click", () => goToPage("lobbyView"));
 document.querySelector("#headerAvatar").addEventListener("click", () => goToPage("lockerView"));
+document.querySelector("#accountButton").addEventListener("click", openAccount);
+document.querySelector("#closeAccount").addEventListener("click", () => {
+  document.querySelector("#accountModal").hidden = true;
+});
+document.querySelector("#accountModal").addEventListener("click", event => {
+  if (event.target === event.currentTarget) event.currentTarget.hidden = true;
+});
+document.querySelector("#accountForm").addEventListener("submit", submitAccountForm);
+document.querySelector("#accountSwitch").addEventListener("click", () => {
+  showAccountMode(accountMode === "signin" ? "signup" : "signin");
+});
+document.querySelector("#ownerCommandForm").addEventListener("submit", submitOwnerCommand);
+document.querySelector("#signOutButton").addEventListener("click", signOut);
 document.querySelector("#quickPlayButton").addEventListener("click", startGame);
 document.querySelector("#playAgainButton").addEventListener("click", startGame);
 document.querySelector("#lobbyButton").addEventListener("click", () => goToPage("lobbyView"));
