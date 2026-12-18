@@ -24,17 +24,81 @@ const cosmetics = [
   { id: "skin-orbit", type: "skin", name: "Orbit", emoji: "👾", color: "#8974f4", rarity: "Rare", price: 450 },
   { id: "skin-frost", type: "skin", name: "Frostbyte", emoji: "🐧", color: "#70c7ee", rarity: "Epic", price: 700 },
   { id: "skin-fox", type: "skin", name: "Ember Fox", emoji: "🦊", color: "#fa9860", rarity: "Rare", price: 500 },
+  { id: "skin-mossbit", type: "skin", name: "Mossbit", emoji: "🐸", color: "#58c78b", rarity: "Common", price: 320 },
+  { id: "skin-capling", type: "skin", name: "Capling", emoji: "🍄", color: "#f47a76", rarity: "Rare", price: 470 },
+  { id: "skin-comet-cat", type: "skin", name: "Comet Cat", emoji: "🐱", color: "#9584f4", rarity: "Rare", price: 480 },
+  { id: "skin-starbug", type: "skin", name: "Starbug", emoji: "🪲", color: "#63c9ad", rarity: "Epic", price: 690 },
+  { id: "skin-reef-buddy", type: "skin", name: "Reef Buddy", emoji: "🐙", color: "#72c9e8", rarity: "Common", price: 330 },
+  { id: "skin-koi-skip", type: "skin", name: "Koi Skip", emoji: "🐠", color: "#ff9c6e", rarity: "Epic", price: 720 },
+  { id: "skin-cloud-lamb", type: "skin", name: "Cloud Lamb", emoji: "🐑", color: "#b9c9f3", rarity: "Common", price: 340 },
+  { id: "skin-sun-moth", type: "skin", name: "Sun Moth", emoji: "🦋", color: "#f4a8cf", rarity: "Rare", price: 490 },
   { id: "clothes-hoodie", type: "clothes", name: "Cozy Hoodie", emoji: "🧥", color: "#8a75ef", rarity: "Common", price: 0 },
   { id: "clothes-cape", type: "clothes", name: "Hero Cape", emoji: "🦸", color: "#ed6b78", rarity: "Rare", price: 380 },
   { id: "clothes-crown", type: "clothes", name: "Tiny Crown", emoji: "👑", color: "#ffcb4b", rarity: "Epic", price: 650 },
   { id: "clothes-glasses", type: "clothes", name: "Star Specs", emoji: "🥽", color: "#56b9aa", rarity: "Common", price: 260 },
+  { id: "clothes-leaf-cape", type: "clothes", name: "Leaf Cape", emoji: "🍃", color: "#80c988", rarity: "Rare", price: 360 },
+  { id: "clothes-comet-scarf", type: "clothes", name: "Comet Scarf", emoji: "🧣", color: "#8475e9", rarity: "Rare", price: 390 },
+  { id: "clothes-tide-jacket", type: "clothes", name: "Tide Jacket", emoji: "🧥", color: "#52a9cf", rarity: "Rare", price: 370 },
+  { id: "clothes-cloud-cape", type: "clothes", name: "Cloud Cape", emoji: "☁️", color: "#b9c9f3", rarity: "Epic", price: 620 },
   { id: "tag-rookie", type: "tag", name: "Rookie", emoji: "✦", color: "#8a75ef", rarity: "Common", price: 0 },
   { id: "tag-brainiac", type: "tag", name: "Brainiac", emoji: "🧠", color: "#f08c62", rarity: "Rare", price: 320 },
   { id: "tag-stargazer", type: "tag", name: "Stargazer", emoji: "🌟", color: "#6498ed", rarity: "Epic", price: 540 },
   { id: "tag-speedy", type: "tag", name: "Speedy", emoji: "⚡", color: "#41b99a", rarity: "Common", price: 240 },
+  { id: "tag-garden-guide", type: "tag", name: "Garden Guide", emoji: "🌱", color: "#58ae75", rarity: "Common", price: 260 },
+  { id: "tag-comet-chaser", type: "tag", name: "Comet Chaser", emoji: "☄️", color: "#8974f4", rarity: "Rare", price: 350 },
+  { id: "tag-tide-rider", type: "tag", name: "Tide Rider", emoji: "🐚", color: "#4b9fc5", rarity: "Common", price: 280 },
+  { id: "tag-sky-drifter", type: "tag", name: "Sky Drifter", emoji: "🌤️", color: "#788fc9", rarity: "Rare", price: 370 },
   { id: "nameplate-mint", type: "nameplate", name: "Mint Pop", emoji: "▰", color: "#45bca6", rarity: "Common", price: 0 },
   { id: "nameplate-sunset", type: "nameplate", name: "Sunset Glow", emoji: "▰", color: "#ef8b67", rarity: "Rare", price: 350 },
-  { id: "nameplate-night", type: "nameplate", name: "Midnight Sky", emoji: "▰", color: "#6357b8", rarity: "Epic", price: 580 }
+  { id: "nameplate-night", type: "nameplate", name: "Midnight Sky", emoji: "▰", color: "#6357b8", rarity: "Epic", price: 580 },
+  { id: "nameplate-meadow", type: "nameplate", name: "Meadow Patch", emoji: "▰", color: "#62b97e", rarity: "Common", price: 250 },
+  { id: "nameplate-starlight", type: "nameplate", name: "Starlight Trail", emoji: "▰", color: "#7969d7", rarity: "Epic", price: 590 },
+  { id: "nameplate-seaglass", type: "nameplate", name: "Seaglass", emoji: "▰", color: "#48a9c2", rarity: "Rare", price: 390 },
+  { id: "nameplate-daydream", type: "nameplate", name: "Daydream", emoji: "▰", color: "#8c9fde", rarity: "Common", price: 300 }
+];
+
+const lootBoxes = [
+  {
+    id: "meadow",
+    name: "Meadow Pals",
+    theme: "WOODLAND COLLECTION",
+    icon: "🌼",
+    cost: 250,
+    art: "crate-meadow",
+    description: "Meet tiny garden buddies and gather leafy accessories.",
+    itemIds: ["skin-mossbit", "skin-capling", "skin-berry", "skin-fox", "clothes-leaf-cape", "tag-garden-guide", "nameplate-meadow"]
+  },
+  {
+    id: "starlight",
+    name: "Starlight Crew",
+    theme: "COSMIC COLLECTION",
+    icon: "🪐",
+    cost: 450,
+    premium: true,
+    art: "crate-starlight",
+    description: "Cosmic critters, comet gear, and glowing nameplates.",
+    itemIds: ["skin-comet-cat", "skin-starbug", "skin-orbit", "clothes-comet-scarf", "tag-comet-chaser", "nameplate-starlight"]
+  },
+  {
+    id: "seaglass",
+    name: "Tidepool Treasures",
+    theme: "OCEAN COLLECTION",
+    icon: "🐚",
+    cost: 350,
+    art: "crate-seaglass",
+    description: "A splashy collection of reef friends and sea-glass style.",
+    itemIds: ["skin-reef-buddy", "skin-koi-skip", "clothes-tide-jacket", "tag-tide-rider", "nameplate-seaglass"]
+  },
+  {
+    id: "daydream",
+    name: "Cloud Nine",
+    theme: "SKY COLLECTION",
+    icon: "☁️",
+    cost: 400,
+    art: "crate-daydream",
+    description: "Soft sky friends and floaty outfits for daydreamers.",
+    itemIds: ["skin-cloud-lamb", "skin-sun-moth", "clothes-cloud-cape", "tag-sky-drifter", "nameplate-daydream"]
+  }
 ];
 
 const modes = {
@@ -170,16 +234,48 @@ function getEquipped(type) {
 }
 
 function renderShop() {
-  const featured = cosmetics.filter(item => item.price > 0).slice(0, 8);
+  const featuredIds = ["skin-mossbit", "skin-comet-cat", "skin-reef-buddy", "skin-cloud-lamb", "clothes-leaf-cape", "clothes-comet-scarf", "tag-garden-guide", "nameplate-seaglass"];
+  const featured = featuredIds.map(id => cosmetics.find(item => item.id === id)).filter(Boolean);
   document.querySelector("#shopGrid").innerHTML = featured.map(item => {
     const owned = state.owned.includes(item.id);
     return `<article class="shop-item ${rarityClass[item.rarity]}">
-      <div class="cosmetic-art" style="--item-color:${item.color}"><span>${item.emoji}</span><small>${item.rarity}</small></div>
+      <div class="cosmetic-art ${item.type === "skin" ? "skin-art" : ""}" style="--item-color:${item.color}"><span>${item.emoji}</span><small>${item.rarity}</small></div>
       <div class="shop-item-copy"><small>${typeSingular[item.type].toUpperCase()}</small><strong>${item.name}</strong><span>${item.rarity}</span></div>
       <button class="buy-button" data-buy="${item.id}" ${owned || state.coins < item.price ? "disabled" : ""}>${owned ? "Owned" : `★ ${item.price}`}</button>
     </article>`;
   }).join("");
   document.querySelectorAll("[data-buy]").forEach(button => button.addEventListener("click", () => buyItem(button.dataset.buy)));
+  renderLootBoxes();
+}
+
+function renderLootBoxes() {
+  const grid = document.querySelector("#lootBoxGrid");
+  grid.innerHTML = lootBoxes.map(box => {
+    const previews = box.itemIds
+      .map(id => cosmetics.find(item => item.id === id))
+      .filter(item => item?.type === "skin")
+      .slice(0, 3);
+    const availableCount = box.itemIds.filter(id => !state.owned.includes(id)).length;
+    return `<article class="loot-box-card ${box.art}">
+      <div class="crate-art" aria-hidden="true">
+        <span class="crate-sparkle">✦</span><span class="crate-emblem">${box.icon}</span>
+        <div class="crate-box"><i></i><b></b><small>KK</small></div>
+        <div class="crate-preview-row">${previews.map(item => `<span style="--item-color:${item.color}">${item.emoji}</span>`).join("")}</div>
+      </div>
+      <div class="crate-copy">
+        <span class="crate-theme">${box.theme}</span>
+        <h3>${box.name}</h3>
+        <p>${box.description}</p>
+        <div class="crate-reward-count">${availableCount} ${availableCount === 1 ? "new item" : "items"} to collect</div>
+        <button class="crate-open-button" data-open-crate="${box.id}" ${state.coins < box.cost ? "disabled" : ""}>
+          <span>Open crate</span><strong><i>★</i> ${box.cost}</strong>
+        </button>
+      </div>
+    </article>`;
+  }).join("");
+  grid.querySelectorAll("[data-open-crate]").forEach(button => {
+    button.addEventListener("click", () => openLootBox(button.dataset.openCrate));
+  });
 }
 
 function renderLocker() {
@@ -233,28 +329,32 @@ function equipItem(id) {
   renderLocker();
 }
 
-function openLootBox(premium) {
-  const cost = premium ? 600 : 250;
-  if (state.coins < cost) {
-    showToast(`You need ${cost.toLocaleString()} coins to open this box.`);
+function openLootBox(crateId) {
+  const box = lootBoxes.find(candidate => candidate.id === crateId);
+  if (!box) return;
+  if (state.coins < box.cost) {
+    showToast(`You need ${box.cost.toLocaleString()} coins to open this crate.`);
     return;
   }
-  state.coins -= cost;
-  const unowned = cosmetics.filter(item => !state.owned.includes(item.id));
+  state.coins -= box.cost;
+  const unowned = box.itemIds
+    .map(id => cosmetics.find(item => item.id === id))
+    .filter(item => item && !state.owned.includes(item.id));
   if (unowned.length === 0) {
     state.coins += 100;
     saveState();
     renderAccount();
-    showReward(null, "You already have every cosmetic! Here are 100 coins back.");
+    renderShop();
+    showReward(null, "You have every item in this collection! Here are 100 coins back.");
     return;
   }
-  const item = drawReward(unowned, premium);
+  const item = drawReward(unowned, box.premium);
   state.owned.push(item.id);
   saveState();
   renderAccount();
   renderShop();
   renderLocker();
-  showReward(item, `${item.rarity} ${typeSingular[item.type].toLowerCase()} unlocked and added to your locker.`);
+  showReward(item, `${item.rarity} ${typeSingular[item.type].toLowerCase()} from ${box.name} unlocked and added to your locker.`);
 }
 
 function drawReward(items, premium) {
@@ -447,8 +547,6 @@ document.querySelector("#lobbyButton").addEventListener("click", () => goToPage(
 document.querySelector("#backButton").addEventListener("click", () => goToPage("lobbyView"));
 document.querySelector("#botsMinus").addEventListener("click", () => updateBotCount(-1));
 document.querySelector("#botsPlus").addEventListener("click", () => updateBotCount(1));
-document.querySelector("#standardBoxButton").addEventListener("click", () => openLootBox(false));
-document.querySelector("#premiumBoxButton").addEventListener("click", () => openLootBox(true));
 document.querySelector("#closeReward").addEventListener("click", closeReward);
 document.querySelector("#rewardDone").addEventListener("click", closeReward);
 document.querySelector("#rewardModal").addEventListener("click", event => {

@@ -600,44 +600,86 @@ body.playing { padding-bottom: 0; }
 .shop-wallet small, .collection-count span { grid-column: 2; color: var(--muted); font-size: 11px; }
 .collection-count { display: block; text-align: center; }
 .collection-count span { display: block; margin-top: 2px; }
-.loot-banner {
-  display: grid;
-  grid-template-columns: 115px minmax(180px, 1fr) auto;
-  align-items: center;
-  gap: 20px;
-  padding: 23px;
-  border-radius: 24px;
-  color: white;
-  background: linear-gradient(110deg, #6e55df, #8b70f2 63%, #a28bf5);
-  box-shadow: 0 14px 30px rgba(117, 89, 239, .2);
+.crate-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin: 4px 0 16px; }
+.crate-section-heading h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
+.crate-section-heading .eyebrow { margin-bottom: 6px; }
+.loot-box-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+.loot-box-card {
+  --crate-accent: #50a976;
+  --crate-pale: #e6f5e6;
+  overflow: hidden;
+  border: 1px solid #eeedf4;
+  border-radius: 21px;
+  background: white;
+  box-shadow: 0 8px 22px rgba(41, 44, 75, .07);
+  transition: transform .18s ease, box-shadow .18s ease;
 }
-.loot-art { position: relative; width: 100px; height: 100px; display: grid; place-items: center; border-radius: 28px; background: rgba(255,255,255,.16); transform: rotate(-5deg); }
-.loot-art span { font-size: 56px; filter: drop-shadow(0 7px 4px rgba(36, 28, 89, .18)); }
-.loot-art i, .loot-art b { position: absolute; color: #ffe77a; font-style: normal; }
-.loot-art i { top: 9px; right: 12px; font-size: 22px; }
-.loot-art b { left: 10px; bottom: 11px; }
-.loot-copy .eyebrow { color: #e4ddff; }
-.loot-copy h2 { margin: 0; font-size: 25px; }
-.loot-copy p:last-child { margin: 7px 0 0; color: #eeeaff; font-size: 13px; }
-.loot-actions { display: flex; gap: 9px; }
-.box-button {
-  min-width: 136px;
+.loot-box-card:hover { transform: translateY(-4px); box-shadow: 0 15px 32px rgba(41, 44, 75, .12); }
+.crate-meadow { --crate-accent: #469d68; --crate-pale: #e5f6df; }
+.crate-starlight { --crate-accent: #7059c9; --crate-pale: #eee9ff; }
+.crate-seaglass { --crate-accent: #318ba5; --crate-pale: #def5f8; }
+.crate-daydream { --crate-accent: #7185c2; --crate-pale: #edf0ff; }
+.crate-art {
+  position: relative;
+  height: 180px;
+  overflow: hidden;
   display: grid;
-  justify-items: start;
-  gap: 3px;
-  padding: 12px;
-  border: 1px solid rgba(255,255,255,.3);
-  border-radius: 15px;
-  color: white;
-  background: rgba(255,255,255,.16);
-  cursor: pointer;
-  transition: background .15s, transform .15s;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(255,255,255,.92) 0 25%, transparent 25.5%),
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,.65) 0 5px, transparent 6px),
+    radial-gradient(circle at 82% 32%, rgba(255,255,255,.68) 0 7px, transparent 8px),
+    var(--crate-pale);
 }
-.box-button:hover { transform: translateY(-2px); background: rgba(255,255,255,.25); }
-.box-button > span { font-size: 20px; }
-.box-button strong { font-size: 13px; }
-.box-button small { color: #eeeaff; font-size: 10px; }
-.premium-box { border-color: #ffe17c; background: rgba(255, 221, 100, .2); }
+.crate-art::before, .crate-art::after { content: ""; position: absolute; border: 2px solid rgba(255,255,255,.72); border-radius: 50%; }
+.crate-art::before { width: 160px; height: 160px; left: -88px; bottom: -115px; }
+.crate-art::after { width: 120px; height: 120px; right: -55px; top: -68px; }
+.crate-sparkle { position: absolute; top: 24px; left: 27%; color: var(--crate-accent); font-size: 24px; }
+.crate-emblem { position: absolute; top: 26px; right: 25%; z-index: 1; font-size: 32px; filter: drop-shadow(0 4px 2px rgba(39,44,74,.12)); }
+.crate-box {
+  position: absolute;
+  top: 61px;
+  left: 50%;
+  z-index: 2;
+  width: 100px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border: 4px solid rgba(255,255,255,.85);
+  border-radius: 17px 17px 22px 22px;
+  color: white;
+  background: var(--crate-accent);
+  box-shadow: 0 11px 17px rgba(43,54,76,.2);
+  transform: translateX(-50%) rotate(-4deg);
+}
+.crate-box::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: -6px;
+  width: calc(100% + 12px);
+  height: 24px;
+  border: 3px solid rgba(255,255,255,.87);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--crate-accent) 78%, white);
+}
+.crate-box i { position: absolute; top: 5px; bottom: 0; left: 40px; width: 16px; background: rgba(255,255,255,.33); }
+.crate-box b { position: absolute; left: 0; right: 0; top: 27px; height: 12px; background: rgba(255,255,255,.26); }
+.crate-box small { position: relative; z-index: 1; margin-top: 20px; color: rgba(255,255,255,.9); font-size: 10px; font-weight: 1000; letter-spacing: .12em; }
+.crate-preview-row { position: absolute; right: 12px; bottom: 9px; z-index: 3; display: flex; gap: 5px; }
+.crate-preview-row span { width: 37px; height: 37px; display: grid; place-items: center; border: 3px solid white; border-radius: 13px; background: var(--item-color); box-shadow: 0 3px 8px rgba(41,44,75,.14); font-size: 20px; transform: rotate(var(--tilt, 0deg)); }
+.crate-preview-row span:nth-child(2) { --tilt: 4deg; }
+.crate-preview-row span:nth-child(3) { --tilt: -4deg; }
+.crate-copy { padding: 16px 18px 17px; }
+.crate-theme { color: var(--crate-accent); font-size: 9px; font-weight: 950; letter-spacing: .14em; }
+.crate-copy h3 { margin: 4px 0 5px; font-size: 19px; letter-spacing: -.02em; }
+.crate-copy > p { min-height: 34px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.crate-reward-count { margin: 9px 0 11px; color: var(--crate-accent); font-size: 11px; font-weight: 850; }
+.crate-open-button { width: 100%; min-height: 42px; display: flex; justify-content: space-between; align-items: center; padding: 0 13px; border: 0; border-radius: 12px; color: white; background: var(--crate-accent); font-size: 12px; font-weight: 850; cursor: pointer; transition: filter .15s, transform .15s; }
+.crate-open-button:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+.crate-open-button:disabled { color: #85899a; background: #efeff4; cursor: not-allowed; }
+.crate-open-button strong { display: flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,.18); }
+.crate-open-button strong i { color: #ffe17c; font-size: 13px; font-style: normal; }
 .shop-section-heading { margin-top: 34px; }
 .shop-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .shop-item {
@@ -649,6 +691,7 @@ body.playing { padding-bottom: 0; }
 }
 .cosmetic-art { height: 123px; position: relative; display: grid; place-items: center; background: color-mix(in srgb, var(--item-color) 20%, white); }
 .cosmetic-art > span { width: 67px; height: 67px; display: grid; place-items: center; border: 4px solid rgba(255,255,255,.9); border-radius: 22px; background: var(--item-color); box-shadow: 0 7px 15px rgba(25,33,58,.12); font-size: 36px; }
+.skin-art > span { width: 78px; height: 78px; border-radius: 48% 48% 42% 42%; box-shadow: 0 8px 0 color-mix(in srgb, var(--item-color) 72%, #19213a), 0 12px 18px rgba(25,33,58,.15); font-size: 43px; }
 .cosmetic-art > small { position: absolute; top: 9px; right: 9px; padding: 5px 8px; border-radius: 999px; background: white; font-size: 9px; font-weight: 900; }
 .shop-item-copy { display: grid; gap: 3px; padding: 12px 13px 7px; }
 .shop-item-copy small { color: var(--muted); font-size: 9px; font-weight: 900; letter-spacing: .1em; }
@@ -755,11 +798,11 @@ body.playing { padding-bottom: 0; }
   .play-setup { flex-wrap: wrap; gap: 14px; }
   .play-setup > div:first-child { flex-basis: calc(100% - 145px); }
   .play-button { margin-left: auto; }
-  .loot-banner { grid-template-columns: 82px 1fr; gap: 14px; padding: 16px; }
-  .loot-art { width: 78px; height: 78px; border-radius: 23px; }
-  .loot-art span { font-size: 43px; }
-  .loot-actions { grid-column: 1 / -1; }
-  .box-button { flex: 1; }
+  .loot-box-grid { gap: 12px; }
+  .crate-art { height: 155px; }
+  .crate-copy { padding: 13px; }
+  .crate-copy h3 { font-size: 17px; }
+  .crate-emblem { right: 18%; }
   .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .locker-layout { grid-template-columns: 1fr; }
   .locker-preview-panel { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; align-items: start; }
@@ -788,14 +831,12 @@ body.playing { padding-bottom: 0; }
   .shop-wallet .coin { width: 21px; height: 21px; }
   .shop-wallet strong, .collection-count strong { font-size: 16px; }
   .shop-wallet small, .collection-count span { font-size: 9px; }
-  .loot-banner { grid-template-columns: 62px minmax(0, 1fr); gap: 12px; }
-  .loot-art { width: 60px; height: 60px; border-radius: 18px; }
-  .loot-art span { font-size: 34px; }
-  .loot-copy h2 { font-size: 20px; }
-  .loot-copy p:last-child { font-size: 11px; }
-  .box-button { min-width: 0; padding: 9px; }
-  .box-button strong { font-size: 11px; }
-  .box-button small { font-size: 9px; }
+  .crate-section-heading { align-items: start; flex-direction: column; gap: 6px; }
+  .crate-section-heading h2 { font-size: 20px; }
+  .loot-box-grid { grid-template-columns: 1fr; }
+  .crate-art { height: 178px; }
+  .crate-copy { padding: 16px; }
+  .crate-copy h3 { font-size: 19px; }
   .locker-preview-panel { display: block; }
   .player-preview { min-height: 225px; margin-bottom: 14px; }
   .locker-item-grid { grid-template-columns: 1fr; }
